@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bike Taxi Earnings – India</title>
+  <meta name="description" content="Calculate your daily, weekly, and monthly bike taxi profits after commission, fuel, and expenses." />
+  <meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bike Taxi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>🏍️</text></svg>" />
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" defer></script>
+  <!-- App JS -->
+  <script src="app.js" defer></script>
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --indigo-50: #eef2ff; --indigo-100: #e0e7ff; --indigo-200: #c7d2fe;
+      --indigo-400: #818cf8; --indigo-500: #6366f1; --indigo-600: #4f46e5;
+      --indigo-700: #4338ca; --indigo-800: #3730a3; --indigo-900: #312e81;
+
+      --green-50: #f0fdf4; --green-100: #dcfce7; --green-400: #4ade80;
+      --green-500: #22c55e; --green-600: #16a34a; --green-700: #15803d; --green-800: #166534;
+
+      --red-50: #fff1f2; --red-100: #ffe4e6; --red-400: #f87171;
+      --red-500: #ef4444; --red-600: #dc2626; --red-700: #b91c1c; --red-800: #991b1b;
+
+      --amber-50: #fffbeb; --amber-100: #fef3c7; --amber-400: #fbbf24;
+      --amber-500: #f59e0b; --amber-600: #d97706; --amber-700: #b45309; --amber-800: #92400e;
+
+      --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-400: #60a5fa;
+      --blue-500: #3b82f6; --blue-600: #2563eb; --blue-700: #1d4ed8; --blue-800: #1e40af;
+
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #f1f5f9;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.15);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --brand: #4f46e5;
+      --brand-dark: #4338ca;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #1e1e2e;
+        --surface-2: #181825;
+        --surface-3: #13131d;
+        --border: rgba(255,255,255,0.08);
+        --border-strong: rgba(255,255,255,0.15);
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+        --brand: #818cf8;
+        --brand-dark: #6366f1;
+      }
+    }
+
+    [data-theme="dark"] {
+      --surface: #1e1e2e; --surface-2: #181825; --surface-3: #13131d;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.15);
+      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+      --brand: #818cf8; --brand-dark: #6366f1;
+    }
+    [data-theme="light"] {
+      --surface: #ffffff; --surface-2: #f8fafc; --surface-3: #f1f5f9;
+      --border: rgba(0,0,0,0.08); --border-strong: rgba(0,0,0,0.15);
+      --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
+      --brand: #4f46e5; --brand-dark: #4338ca;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font);
+      background: var(--surface-3);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ─── Top Nav ─── */
+    .topnav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--brand);
+      padding: 0 16px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow-md);
+    }
+    .topnav-logo { display: flex; align-items: center; gap: 8px; }
+    .topnav-logo span:first-child { font-size: 22px; }
+    .topnav-title { color: white; font-weight: 700; font-size: 15px; letter-spacing: -0.2px; }
+    .topnav-title small { display: block; font-size: 10px; font-weight: 400; opacity: 0.75; letter-spacing: 0.5px; }
+    .topnav-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border: none; border-radius: 50%;
+      color: white; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn:active { background: rgba(255,255,255,0.3); transform: scale(0.94); }
+
+    /* ─── Bottom Nav ─── */
+    .bottomnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+    }
+    .nav-tab {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px;
+      padding: 8px 4px 10px;
+      background: none; border: none; cursor: pointer; color: var(--text-muted);
+      font-size: 10px; font-weight: 500; letter-spacing: 0.3px;
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-tab.active { color: var(--brand); }
+    .nav-tab svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+    /* ─── Pages ─── */
+    .page { display: none; padding: 16px 16px 90px; max-width: 640px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ─── Section Card ─── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; color: var(--text-secondary);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+    }
+    .card-title svg { width: 15px; height: 15px; opacity: 0.7; }
+
+    /* ─── Preset Chips ─── */
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .preset-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: 24px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .preset-chip:active, .preset-chip.active {
+      background: var(--brand); color: white; border-color: var(--brand);
+    }
+    .preset-chip img { width: 18px; height: 18px; object-fit: contain; }
+
+    /* ─── Inputs ─── */
+    .input-group { margin-bottom: 14px; }
+    .input-label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.2px;
+    }
+    .input-wrap { position: relative; }
+    .input-prefix {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; font-weight: 600; color: var(--text-secondary); pointer-events: none;
+    }
+    .input-suffix {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 12px; font-weight: 500; color: var(--text-muted); pointer-events: none;
+    }
+    .inp {
+      width: 100%; height: 52px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 17px; font-weight: 500;
+      color: var(--text-primary);
+      padding: 0 40px 0 36px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -webkit-appearance: none;
+      font-family: var(--font);
+    }
+    .inp:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .inp.no-prefix { padding-left: 14px; }
+    .inp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ─── Primary Button ─── */
+    .btn-primary {
+      width: 100%; height: 56px;
+      background: var(--brand);
+      color: white; border: none; border-radius: var(--radius-md);
+      font-size: 16px; font-weight: 700; cursor: pointer; letter-spacing: 0.3px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+      transition: transform 0.1s, box-shadow 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(99,102,241,0.3); }
+
+    .btn-secondary {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 18px; height: 42px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-secondary:active { background: var(--surface-3); transform: scale(0.96); }
+
+    .btn-danger {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 18px; height: 42px;
+      background: var(--red-50);
+      border: 1.5px solid var(--red-200, #fecaca);
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--red-700);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ─── Summary Cards ─── */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .summary-card {
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .summary-card.profit { background: var(--green-50); }
+    .summary-card.expense { background: var(--red-50); }
+    .summary-card.earning { background: var(--blue-50); }
+    .summary-card.neutral { background: var(--indigo-50); }
+    .summary-card.amber { background: var(--amber-50); }
+
+    @media (prefers-color-scheme: dark) {
+      .summary-card.profit { background: rgba(22,163,74,0.15); }
+      .summary-card.expense { background: rgba(220,38,38,0.15); }
+      .summary-card.earning { background: rgba(37,99,235,0.15); }
+      .summary-card.neutral { background: rgba(79,70,229,0.15); }
+      .summary-card.amber { background: rgba(217,119,6,0.15); }
+    }
+    [data-theme="dark"] .summary-card.profit { background: rgba(22,163,74,0.15); }
+    [data-theme="dark"] .summary-card.expense { background: rgba(220,38,38,0.15); }
+    [data-theme="dark"] .summary-card.earning { background: rgba(37,99,235,0.15); }
+    [data-theme="dark"] .summary-card.neutral { background: rgba(79,70,229,0.15); }
+    [data-theme="dark"] .summary-card.amber { background: rgba(217,119,6,0.15); }
+
+    .sc-label { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; }
+    .sc-label.profit { color: var(--green-700); }
+    .sc-label.expense { color: var(--red-700); }
+    .sc-label.earning { color: var(--blue-700); }
+    .sc-label.neutral { color: var(--indigo-700); }
+    .sc-label.amber { color: var(--amber-700); }
+    .sc-value { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .sc-value.profit { color: var(--green-700); }
+    .sc-value.expense { color: var(--red-700); }
+    .sc-value.earning { color: var(--blue-700); }
+    .sc-value.neutral { color: var(--indigo-700); }
+    .sc-value.amber { color: var(--amber-700); }
+    .sc-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* ─── Insight Banner ─── */
+    .insight-banner {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 13px; line-height: 1.5;
+    }
+    .insight-banner.good { background: var(--green-50); border-left: 3px solid var(--green-500); color: var(--green-800); }
+    .insight-banner.warn { background: var(--amber-50); border-left: 3px solid var(--amber-500); color: var(--amber-800); }
+    .insight-banner.bad { background: var(--red-50); border-left: 3px solid var(--red-500); color: var(--red-800); }
+    .insight-banner.info { background: var(--indigo-50); border-left: 3px solid var(--brand); color: var(--indigo-800); }
+    @media (prefers-color-scheme: dark) {
+      .insight-banner.good { background: rgba(22,163,74,0.12); color: #86efac; }
+      .insight-banner.warn { background: rgba(217,119,6,0.12); color: #fcd34d; }
+      .insight-banner.bad { background: rgba(220,38,38,0.12); color: #fca5a5; }
+      .insight-banner.info { background: rgba(99,102,241,0.12); color: #a5b4fc; }
+    }
+    [data-theme="dark"] .insight-banner.good { background: rgba(22,163,74,0.12); color: #86efac; }
+    [data-theme="dark"] .insight-banner.warn { background: rgba(217,119,6,0.12); color: #fcd34d; }
+    [data-theme="dark"] .insight-banner.bad { background: rgba(220,38,38,0.12); color: #fca5a5; }
+    [data-theme="dark"] .insight-banner.info { background: rgba(99,102,241,0.12); color: #a5b4fc; }
+    .insight-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .insight-text strong { font-weight: 700; }
+
+    /* ─── Breakdown List ─── */
+    .breakdown-list { list-style: none; }
+    .breakdown-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .breakdown-item:last-child { border-bottom: none; }
+    .breakdown-label { color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+    .breakdown-label .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .breakdown-value { font-weight: 600; color: var(--text-primary); }
+    .breakdown-value.green { color: var(--green-600); }
+    .breakdown-value.red { color: var(--red-600); }
+    .breakdown-value.blue { color: var(--blue-600); }
+
+    /* ─── Section Header ─── */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── History Records ─── */
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: box-shadow 0.15s;
+    }
+    .record-card:active { box-shadow: none; }
+    .record-date { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+    .record-profit { font-size: 20px; font-weight: 700; }
+    .record-rides { font-size: 12px; color: var(--text-muted); }
+    .record-meta { text-align: right; }
+    .record-meta .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 12px;
+      font-size: 11px; font-weight: 600; margin-bottom: 4px;
+    }
+    .badge.good { background: var(--green-100); color: var(--green-700); }
+    .badge.avg { background: var(--amber-100); color: var(--amber-700); }
+    .badge.bad { background: var(--red-100); color: var(--red-700); }
+
+    /* ─── Chart Container ─── */
+    .chart-wrap { position: relative; width: 100%; height: 220px; }
+    .chart-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+    .chart-tab {
+      flex: 1; padding: 8px; border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm); background: var(--surface-2);
+      font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-secondary);
+      transition: all 0.15s; text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chart-tab.active { background: var(--brand); color: white; border-color: var(--brand); }
+
+    /* ─── Stats Summary ─── */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-mini {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-mini-val { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .stat-mini-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.3px; }
+
+    /* ─── Quick Fuel ─── */
+    .fuel-result {
+      background: linear-gradient(135deg, var(--indigo-600), var(--brand));
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      color: white;
+      margin-top: 16px;
+      display: none;
+    }
+    .fuel-result.show { display: block; }
+    .fuel-cost-big { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .fuel-cost-sub { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+    /* ─── Break Even ─── */
+    .breakeven-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .be-number { font-size: 42px; font-weight: 800; color: var(--brand); }
+    .be-label { font-size: 14px; color: var(--text-secondary); margin-top: 6px; }
+    .be-detail { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ─── Settings ─── */
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-size: 14px; color: var(--text-primary); }
+    .setting-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .toggle {
+      width: 50px; height: 28px; background: var(--border-strong);
+      border-radius: 14px; position: relative; cursor: pointer;
+      transition: background 0.2s; border: none; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--brand); }
+    .toggle::after {
+      content: ''; position: absolute; width: 22px; height: 22px;
+      background: white; border-radius: 50%; top: 3px; left: 3px;
+      transition: transform 0.2s; box-shadow: var(--shadow-sm);
+    }
+    .toggle.on::after { transform: translateX(22px); }
+
+    /* ─── Spinner ─── */
+    .spinner {
+      width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Toast ─── */
+    #toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: white;
+      padding: 12px 20px; border-radius: 24px;
+      font-size: 14px; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0; transition: all 0.25s; z-index: 999;
+      white-space: nowrap; max-width: 90vw;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Empty State ─── */
+    .empty-state {
+      text-align: center; padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-text { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+    .empty-sub { font-size: 13px; margin-top: 6px; }
+
+    /* ─── Divider ─── */
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* ─── Float Calc Button ─── */
+    #calcFab {
+      position: fixed; bottom: 76px; right: 16px; z-index: 90;
+      width: 52px; height: 52px;
+      background: var(--brand); border: none; border-radius: 50%;
+      color: white; font-size: 22px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.5);
+      display: none; align-items: center; justify-content: center;
+      transition: transform 0.15s;
+    }
+    #calcFab:active { transform: scale(0.93); }
+
+    /* ─── Progress Bar ─── */
+    .progress-bar {
+      height: 6px; background: var(--surface-3);
+      border-radius: 3px; overflow: hidden; margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+    .progress-fill.green { background: var(--green-500); }
+    .progress-fill.red { background: var(--red-500); }
+    .progress-fill.amber { background: var(--amber-500); }
+
+    /* ─── Monthly period picker ─── */
+    .period-btn {
+      flex: 1; padding: 8px; text-align: center;
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--surface-2); font-size: 13px; font-weight: 600;
+      cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .period-btn.active { background: var(--brand); color: white; border-color: var(--brand); }
+
+    /* ─── Scrollable chips ─── */
+    .scroll-x { overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 360px) {
+      .inp-row { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav" role="navigation">
+  <div class="topnav-logo">
+    <span aria-hidden="true">🏍️</span>
+    <div class="topnav-title">
+      Bike Taxi Earnings
+      <small>India Calculator</small>
+    </div>
+  </div>
+  <div class="topnav-actions">
+    <button class="icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark/light mode">🌙</button>
+    <button class="icon-btn" id="exportBtn" title="Export CSV" aria-label="Export data as CSV">📤</button>
+  </div>
+</nav>
+
+<!-- ════════════ PAGE: CALCULATOR ════════════ -->
+<main class="page active" id="page-calc" role="main">
+
+  <!-- Platform Presets -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Quick Presets
+    </div>
+    <div class="preset-row" id="presetRow" role="group" aria-label="Platform presets">
+      <button class="preset-chip" data-preset="rapido" aria-pressed="false">🟡 Rapido</button>
+      <button class="preset-chip" data-preset="uber" aria-pressed="false">⚫ Uber Moto</button>
+      <button class="preset-chip" data-preset="indrive" aria-pressed="false">🟢 InDrive</button>
+      <button class="preset-chip" data-preset="custom" aria-pressed="false">⚙️ Custom</button>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="commissionPct">Platform Commission %</label>
+      <div class="input-wrap">
+        <span class="input-suffix">%</span>
+        <input class="inp no-prefix" type="number" id="commissionPct" placeholder="20" min="0" max="50" step="0.5" inputmode="decimal" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Rides & Earnings -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Today's Rides
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="totalRides">Total Rides</label>
+        <div class="input-wrap">
+          <span class="input-prefix">#</span>
+          <input class="inp" type="number" id="totalRides" placeholder="0" min="0" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="hoursWorked">Hours Worked</label>
+        <div class="input-wrap">
+          <span class="input-suffix">hr</span>
+          <input class="inp no-prefix" type="number" id="hoursWorked" placeholder="8" min="0" max="24" step="0.5" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="totalEarnings">Total Earnings from Platform</label>
+      <div class="input-wrap">
+        <span class="input-prefix">₹</span>
+        <input class="inp" type="number" id="totalEarnings" placeholder="0" min="0" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="cashRides">Cash Rides</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input class="inp" type="number" id="cashRides" placeholder="0" min="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="onlineRides">Online Rides</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input class="inp" type="number" id="onlineRides" placeholder="0" min="0" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fuel -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 22V8l9-6 9 6v14M9 22V12h6v10"/></svg>
+      Fuel Details
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="distanceKm">Distance Today</label>
+        <div class="input-wrap">
+          <span class="input-suffix">km</span>
+          <input class="inp no-prefix" type="number" id="distanceKm" placeholder="80" min="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="mileage">Bike Mileage</label>
+        <div class="input-wrap">
+          <span class="input-suffix">km/l</span>
+          <input class="inp no-prefix" type="number" id="mileage" placeholder="45" min="10" max="100" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="fuelPrice">Petrol Price per Litre</label>
+      <div class="input-wrap">
+        <span class="input-prefix">₹</span>
+        <input class="inp" type="number" id="fuelPrice" placeholder="103" min="50" max="200" inputmode="decimal" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Expenses -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="2"/></svg>
+      Daily Expenses
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="maintenance">Maintenance</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input class="inp" type="number" id="maintenance" placeholder="30" min="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="mobileData">Mobile Data</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input class="inp" type="number" id="mobileData" placeholder="10" min="0" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="otherExpenses">Other Expenses</label>
+      <div class="input-wrap">
+        <span class="input-prefix">₹</span>
+        <input class="inp" type="number" id="otherExpenses" placeholder="0" min="0" inputmode="decimal" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculate Button -->
+  <button class="btn-primary" id="calculateBtn">
+    <span id="calcBtnText">Calculate Earnings</span>
+    <div class="spinner" id="calcSpinner"></div>
+  </button>
+
+  <!-- Results Section (hidden until calculated) -->
+  <div id="resultsSection" style="display:none; margin-top: 16px;">
+
+    <!-- Insights -->
+    <div id="insightsList"></div>
+
+    <!-- Summary Grid -->
+    <div class="summary-grid">
+      <div class="summary-card earning">
+        <div class="sc-label earning">GROSS EARNINGS</div>
+        <div class="sc-value earning" id="res-gross">₹0</div>
+        <div class="sc-sub">Before commission</div>
+      </div>
+      <div class="summary-card profit" id="profitCard">
+        <div class="sc-label profit">NET PROFIT</div>
+        <div class="sc-value profit" id="res-profit">₹0</div>
+        <div class="sc-sub">After all deductions</div>
+      </div>
+      <div class="summary-card expense">
+        <div class="sc-label expense">COMMISSION</div>
+        <div class="sc-value expense" id="res-commission">₹0</div>
+        <div class="sc-sub" id="res-commission-pct">0%</div>
+      </div>
+      <div class="summary-card expense">
+        <div class="sc-label expense">FUEL COST</div>
+        <div class="sc-value expense" id="res-fuel">₹0</div>
+        <div class="sc-sub" id="res-fuel-liters">0L consumed</div>
+      </div>
+    </div>
+
+    <!-- Per-ride stats -->
+    <div class="stats-row">
+      <div class="stat-mini">
+        <div class="stat-mini-val" id="res-per-ride">₹0</div>
+        <div class="stat-mini-label">PER RIDE</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-val" id="res-per-km">₹0</div>
+        <div class="stat-mini-label">PER KM</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-val" id="res-per-hour">₹0</div>
+        <div class="stat-mini-label">PER HOUR</div>
+      </div>
+    </div>
+
+    <!-- Full Breakdown -->
+    <div class="card">
+      <div class="card-title">Full Breakdown</div>
+      <ul class="breakdown-list">
+        <li class="breakdown-item">
+          <span class="breakdown-label"><span class="dot" style="background:#3b82f6"></span>Gross Earnings</span>
+          <span class="breakdown-value blue" id="bd-gross">₹0</span>
+        </li>
+        <li class="breakdown-item">
+          <span class="breakdown-label"><span class="dot" style="background:#ef4444"></span>Platform Commission</span>
+          <span class="breakdown-value red" id="bd-commission">-₹0</span>
+        </li>
+        <li class="breakdown-item">
+          <span class="breakdown-label"><span class="dot" style="background:#3b82f6"></span>Net After Commission</span>
+          <span class="breakdown-value blue" id="bd-net-commission">₹0</span>
+        </li>
+        <li class="breakdown-item">
+          <span class="breakdown-label"><span class="dot" style="background:#ef4444"></span>Fuel Cost</span>
+          <span class="breakdown-value red" id="bd-fuel">-₹0</span>
+        </li>
+        <li class="breakdown-item">
+          <span class="breakdown-label"><span class="dot" style="background:#ef4444"></span>Total Expenses</span>
+          <span class="breakdown-value red" id="bd-expenses">-₹0</span>
+        </li>
+        <li class="breakdown-item" style="border-top: 2px solid var(--border-strong); margin-top: 4px;">
+          <span class="breakdown-label" style="font-weight:700; color: var(--text-primary)">Final Profit</span>
+          <span class="breakdown-value green" id="bd-profit" style="font-size:18px">₹0</span>
+        </li>
+      </ul>
+
+      <!-- Break-even -->
+      <div style="margin-top: 14px;">
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">Break-even rides needed</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="font-size: 28px; font-weight: 800; color: var(--brand);" id="res-breakeven">0</div>
+          <div style="font-size: 12px; color: var(--text-muted);">rides to cover all<br>expenses today</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill green" id="breakevenBar" style="width: 0%"></div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" id="breakevenStatus"></div>
+      </div>
+    </div>
+
+    <!-- Save Record -->
+    <button class="btn-primary" id="saveRecordBtn" style="background: var(--green-600); box-shadow: 0 4px 14px rgba(22,163,74,0.4);">
+      💾 Save Today's Record
+    </button>
+  </div>
+</main>
+
+<!-- ════════════ PAGE: HISTORY ════════════ -->
+<div class="page" id="page-history">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Earnings History</div>
+      <div class="section-sub">Your saved daily records</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-secondary" id="importBtn" title="Restore from JSON backup">
+        📥 Restore
+      </button>
+      <button class="btn-danger" id="clearHistoryBtn">🗑️ Clear</button>
+    </div>
+  </div>
+
+  <!-- Period Selector -->
+  <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <button class="period-btn active" data-period="week">This Week</button>
+    <button class="period-btn" data-period="month">This Month</button>
+    <button class="period-btn" data-period="all">All Time</button>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="card" id="historySummaryCard" style="display:none;">
+    <div class="card-title">Period Summary</div>
+    <div class="summary-grid">
+      <div class="summary-card profit">
+        <div class="sc-label profit">TOTAL PROFIT</div>
+        <div class="sc-value profit" id="hist-total-profit">₹0</div>
+        <div class="sc-sub" id="hist-days-count">0 days</div>
+      </div>
+      <div class="summary-card earning">
+        <div class="sc-label earning">AVG DAILY</div>
+        <div class="sc-value earning" id="hist-avg-daily">₹0</div>
+        <div class="sc-sub">per day</div>
+      </div>
+      <div class="summary-card neutral">
+        <div class="sc-label neutral">TOTAL RIDES</div>
+        <div class="sc-value neutral" id="hist-total-rides">0</div>
+        <div class="sc-sub">rides completed</div>
+      </div>
+      <div class="summary-card expense">
+        <div class="sc-label expense">TOTAL EXPENSES</div>
+        <div class="sc-value expense" id="hist-total-exp">₹0</div>
+        <div class="sc-sub">fuel + costs</div>
+      </div>
+    </div>
+
+    <!-- Earnings Chart -->
+    <div class="card-title" style="margin-top:14px;">Profit Trend</div>
+    <div class="chart-wrap">
+      <canvas id="historyChart" role="img" aria-label="Bar chart showing daily profit trend">Daily profit trend chart</canvas>
+    </div>
+  </div>
+
+  <!-- Records List -->
+  <div id="recordsList"></div>
+
+  <!-- Empty State -->
+  <div class="empty-state" id="historyEmpty">
+    <div class="empty-icon">📊</div>
+    <div class="empty-text">No records yet</div>
+    <div class="empty-sub">Calculate your earnings and save a record to see history here.</div>
+  </div>
+
+  <!-- Hidden file input for restore -->
+  <input type="file" id="backupFileInput" accept=".json" style="display:none" />
+</div>
+
+<!-- ════════════ PAGE: TOOLS ════════════ -->
+<div class="page" id="page-tools">
+  <div class="section-title" style="margin-bottom:16px;">Quick Tools</div>
+
+  <!-- Quick Fuel Calculator -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 22V8l9-6 9 6v14"/></svg>
+      Fuel Cost Calculator
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="fc-distance">Trip Distance</label>
+        <div class="input-wrap">
+          <span class="input-suffix">km</span>
+          <input class="inp no-prefix" type="number" id="fc-distance" placeholder="15" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="fc-mileage">Mileage</label>
+        <div class="input-wrap">
+          <span class="input-suffix">km/l</span>
+          <input class="inp no-prefix" type="number" id="fc-mileage" placeholder="45" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="fc-price">Petrol Price</label>
+      <div class="input-wrap">
+        <span class="input-prefix">₹</span>
+        <input class="inp" type="number" id="fc-price" placeholder="103" inputmode="decimal" />
+      </div>
+    </div>
+    <button class="btn-primary" id="calcFuelBtn">Calculate Trip Cost</button>
+    <div class="fuel-result" id="fuelResult">
+      <div style="font-size:13px; opacity:0.8; margin-bottom:6px;">Estimated Fuel Cost</div>
+      <div class="fuel-cost-big" id="fuelCostAmount">₹0</div>
+      <div class="fuel-cost-sub" id="fuelCostSub">0L of petrol needed</div>
+    </div>
+  </div>
+
+  <!-- Monthly Projector -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Monthly Earnings Projector
+    </div>
+    <div class="inp-row">
+      <div class="input-group">
+        <label class="input-label" for="proj-daily">Daily Profit</label>
+        <div class="input-wrap">
+          <span class="input-prefix">₹</span>
+          <input class="inp" type="number" id="proj-daily" placeholder="800" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="proj-days">Working Days</label>
+        <div class="input-wrap">
+          <span class="input-suffix">/mo</span>
+          <input class="inp no-prefix" type="number" id="proj-days" placeholder="26" min="1" max="31" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" id="calcProjectBtn">Project Income</button>
+    <div id="projectionResult" style="display:none; margin-top:14px;">
+      <div class="summary-grid">
+        <div class="summary-card profit">
+          <div class="sc-label profit">WEEKLY</div>
+          <div class="sc-value profit" id="proj-weekly">₹0</div>
+          <div class="sc-sub">6 working days</div>
+        </div>
+        <div class="summary-card profit">
+          <div class="sc-label profit">MONTHLY</div>
+          <div class="sc-value profit" id="proj-monthly">₹0</div>
+          <div class="sc-sub" id="proj-monthly-sub">26 days</div>
+        </div>
+        <div class="summary-card neutral">
+          <div class="sc-label neutral">YEARLY</div>
+          <div class="sc-value neutral" id="proj-yearly">₹0</div>
+          <div class="sc-sub">365 days estimate</div>
+        </div>
+        <div class="summary-card amber">
+          <div class="sc-label amber">DAILY TARGET</div>
+          <div class="sc-value amber" id="proj-hourly">₹0</div>
+          <div class="sc-sub">per 8-hour day</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Restore -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Data Management
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-secondary" id="exportCsvBtn">📄 Export CSV</button>
+      <button class="btn-secondary" id="backupBtn">💾 JSON Backup</button>
+      <button class="btn-secondary" id="restoreBtn">📥 Restore JSON</button>
+    </div>
+    <input type="file" id="restoreFileInput" accept=".json" style="display:none" />
+    <div style="font-size:12px; color:var(--text-muted); margin-top:10px;">
+      Export CSV to open in Excel or Google Sheets. Use JSON for full backup and restore.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: SETTINGS ════════════ -->
+<div class="page" id="page-settings">
+  <div class="section-title" style="margin-bottom:16px;">Settings</div>
+
+  <div class="card">
+    <div class="card-title">Preferences</div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Dark Mode</div>
+        <div class="setting-sub">Switch to dark theme</div>
+      </div>
+      <button class="toggle" id="darkModeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode"></button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Save on Calculate</div>
+        <div class="setting-sub">Auto-save each calculation</div>
+      </div>
+      <button class="toggle" id="autoSaveToggle" role="switch" aria-checked="false" aria-label="Auto-save toggle"></button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Default Platform</div>
+        <div class="setting-sub">Preset loaded on startup</div>
+      </div>
+      <select class="inp no-prefix" id="defaultPlatform" style="width:auto; height:36px; font-size:14px; padding:0 10px;">
+        <option value="">None</option>
+        <option value="rapido">Rapido</option>
+        <option value="uber">Uber Moto</option>
+        <option value="indrive">InDrive</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Platform Commission Rates</div>
+    <div style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">Edit preset commission percentages</div>
+    <div class="input-group">
+      <label class="input-label">Rapido Commission %</label>
+      <div class="input-wrap">
+        <span class="input-suffix">%</span>
+        <input class="inp no-prefix" type="number" id="preset-rapido" placeholder="20" min="0" max="50" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Uber Moto Commission %</label>
+      <div class="input-wrap">
+        <span class="input-suffix">%</span>
+        <input class="inp no-prefix" type="number" id="preset-uber" placeholder="25" min="0" max="50" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">InDrive Commission %</label>
+      <div class="input-wrap">
+        <span class="input-suffix">%</span>
+        <input class="inp no-prefix" type="number" id="preset-indrive" placeholder="10" min="0" max="50" inputmode="decimal" />
+      </div>
+    </div>
+    <button class="btn-primary" id="savePresetsBtn" style="height:46px; font-size:14px;">Save Presets</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">About</div>
+    <div class="setting-row">
+      <div class="setting-label">Version</div>
+      <div style="font-size:14px; color:var(--text-muted);">1.0.0</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">Records Saved</div>
+      <div style="font-size:14px; color:var(--text-muted);" id="recordCount">0</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">Storage Used</div>
+      <div style="font-size:14px; color:var(--text-muted);" id="storageUsed">0 KB</div>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="btn-danger" id="clearAllBtn">🗑️ Clear All Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottomnav" role="navigation" aria-label="Main navigation">
+  <button class="nav-tab active" data-page="calc" aria-label="Calculator">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h8M8 17h4"/></svg>
+    Calc
+  </button>
+  <button class="nav-tab" data-page="history" aria-label="History">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+    History
+  </button>
+  <button class="nav-tab" data-page="tools" aria-label="Tools">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    Tools
+  </button>
+  <button class="nav-tab" data-page="settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
